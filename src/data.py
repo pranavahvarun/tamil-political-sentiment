@@ -27,6 +27,7 @@ def load_splits(data_dir, val_frac=0.1, seed=42):
     - dev: the official PS_dev.csv. It is never used for training or tuning,
       so the score on it is the honest held-out number.
     - test: PS_test_without_labels.csv (unlabelled, for the prediction file).
+    - test_lab: official labelled test set, if present (final reported score).
     """
     data_dir = Path(data_dir)
     full_train = _read(data_dir / "PS_train.csv", labelled=True)
@@ -34,12 +35,28 @@ def load_splits(data_dir, val_frac=0.1, seed=42):
     dev = _read(data_dir / "PS_dev.csv", labelled=True)
     test_path = data_dir / "PS_test_without_labels.csv"
     test = _read(test_path, labelled=False) if test_path.exists() else None
+    test_lab = find_labelled_test(data_dir)
 
     train, val = train_test_split(
         full_train, test_size=val_frac, random_state=seed,
         stratify=full_train[LABEL_COL],
     )
-    return train.reset_index(drop=True), val.reset_index(drop=True), dev, test
+    return train.reset_index(drop=True), val.reset_index(drop=True), dev, test, test_lab
+
+
+def find_labelled_test(data_dir):
+    """The organisers released the gold test labels after the shared task.
+    Any CSV with 'test' in its name (other than the unlabelled file) that has
+    a labels column is used as the official test set."""
+    for p in sorted(Path(data_dir).glob("*.csv")):
+        n = p.name.lower()
+        if "test" in n and "without" not in n:
+            df = pd.read_csv(p)
+            if LABEL_COL in df.columns and TEXT_COL in df.columns:
+                df["clean"] = df[TEXT_COL].apply(clean_tamil)
+                df[LABEL_COL] = df[LABEL_COL].astype(str).str.strip()
+                return df
+    return None
 
 
 def oversample(df: pd.DataFrame, label_col: str, seed=42) -> pd.DataFrame:

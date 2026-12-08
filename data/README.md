@@ -10,4 +10,5 @@ Place these files in this folder:
 data/PS_train.csv                 # columns: content, labels
 data/PS_dev.csv                   # columns: content, labels
 data/PS_test_without_labels.csv   # unlabelled
+data/<labelled test file>.csv     # any name containing 'test'; columns: content, labels
 ```

@@ -10,7 +10,7 @@ Each post gets exactly one of seven labels:
 
 `Negative` · `Neutral` · `None of the above` · `Opinionated` · `Positive` · `Sarcastic` · `Substantiated`
 
-The data comes from the **Political Multiclass Sentiment Analysis of Tamil X Comments** shared task at [DravidianLangTech@NAACL 2026](https://www.codabench.org/competitions/11327/). It has 4,352 training posts, 544 dev posts and 544 unlabelled test posts. The task is hard for several reasons:
+The data comes from the **Political Multiclass Sentiment Analysis of Tamil X Comments** shared task at [DravidianLangTech@NAACL 2026](https://www.codabench.org/competitions/11327/). It has 4,352 training posts, 544 dev posts and 544 test posts; the organisers released the test labels after the task closed. The task is hard for several reasons:
 - the classes are imbalanced
 - `Opinionated`, `Neutral` and `Positive` overlap in meaning
 - many posts are sarcastic
@@ -39,10 +39,10 @@ raw post ──► cleaning ──► tokenizer ──► transformer encoder �
 |---|---|
 | `PS_train.csv`, 90% | training (oversampled) |
 | `PS_train.csv`, 10% | choosing the best epoch and calibrating thresholds |
-| `PS_dev.csv` | **final reported score only**: never trained or tuned on |
-| `PS_test_without_labels.csv` | prediction file |
+| `PS_dev.csv` | held-out check; also decides whether calibration is kept |
+| official labelled test set | **final reported score**: never trained or tuned on |
 
-> **Note on an earlier version.** Our first Colab version oversampled the merged train and dev data *before* the 80/20 split. Copies of the same posts ended up in both train and test, and the thresholds were tuned on that test split too, which pushed the score up to about 0.74. This repository fixes that: only the training split is oversampled, and the reported score comes from the official dev set, which nothing touches during training or tuning.
+> **Note on an earlier version.** Our first Colab version oversampled the merged train and dev data *before* the 80/20 split. Copies of the same posts ended up in both train and test, and the thresholds were tuned on that test split too, which pushed the score up to about 0.74. This repository fixes that: only the training split is oversampled, and the reported score comes from the official test set, which nothing touches during training or tuning.
 
 ## Results
 

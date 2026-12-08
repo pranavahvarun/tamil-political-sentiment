@@ -75,7 +75,7 @@ def main():
     print(f"[{name}] device={device}")
 
     # ---- data ------------------------------------------------------------
-    train, val, dev, test = load_splits(a.data_dir, a.val_frac, a.seed)
+    train, val, dev, test, test_lab = load_splits(a.data_dir, a.val_frac, a.seed)
     le = LabelEncoder().fit(train[LABEL_COL])
     classes = list(le.classes_)
     dev = dev[dev[LABEL_COL].isin(classes)].reset_index(drop=True)
@@ -149,6 +149,16 @@ def main():
         "train_minutes": round((time.time() - t0) / 60, 1),
     }
     use_cal = metrics["dev_calibrated"]["macro_f1"] >= metrics["dev"]["macro_f1"]
+    metrics["use_calibration"] = bool(use_cal)
+    if test_lab is not None:
+        test_lab = test_lab[test_lab[LABEL_COL].isin(classes)].reset_index(drop=True)
+        y_tl = le.transform(test_lab[LABEL_COL])
+        tl_probs = predict_proba(model, mk(test_lab, y_tl, False, 64), device)
+        tl_pred = apply_scales(tl_probs, scales) if use_cal else tl_probs.argmax(1)
+        metrics["test"] = scores(y_tl, tl_pred)
+        metrics["test_n"] = int(len(test_lab))
+        (out / "classification_report_test.txt").write_text(
+            classification_report(y_tl, tl_pred, target_names=classes, digits=4, zero_division=0))
     final_pred = dev_cal if use_cal else dev_raw
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
     pd.DataFrame(history).to_csv(out / "history.csv", index=False)
