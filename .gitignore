@@ -1,0 +1,17 @@
+# data from the shared task is not redistributed
+data/*.csv
+data/*.zip
+_raw/
+# trained weights (~700 MB)
+models/
+*.safetensors
+*.bin
+*.pt
+# python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+results_bundle.zip
