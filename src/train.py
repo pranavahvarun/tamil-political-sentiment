@@ -51,6 +51,8 @@ def parse_args():
                    help="imbalance handling on the training split")
     p.add_argument("--val_frac", type=float, default=0.1)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--fp16", action="store_true", help="mixed-precision training on GPU")
+    p.add_argument("--grad_accum", type=int, default=1)
     p.add_argument("--no_save_model", action="store_true")
     return p.parse_args()
 
@@ -107,7 +109,9 @@ def main():
     ).to(device)
     loss_fn = WeightedSmoothLoss(len(classes), a.smoothing, weights).to(device)
     opt = AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
-    total = len(train_dl) * a.epochs
+    use_amp = a.fp16 and device == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    total = (len(train_dl) // a.grad_accum) * a.epochs
     sched = get_linear_schedule_with_warmup(opt, int(total * a.warmup), total)
 
     # ---- train, select best epoch on validation --------------------------
@@ -116,13 +120,17 @@ def main():
     for ep in range(1, a.epochs + 1):
         model.train()
         run_loss = 0.0
-        for batch in train_dl:
+        for step, batch in enumerate(train_dl, 1):
             y = batch.pop("labels").to(device)
             batch = {k: v.to(device) for k, v in batch.items()}
-            loss = loss_fn(model(**batch).logits, y)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step(); sched.step(); opt.zero_grad()
+            with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                logits = model(**batch).logits
+            loss = loss_fn(logits.float(), y)
+            scaler.scale(loss / a.grad_accum).backward()
+            if step % a.grad_accum == 0 or step == len(train_dl):
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                scaler.step(opt); scaler.update(); sched.step(); opt.zero_grad()
             run_loss += loss.item()
         vp = predict_proba(model, val_dl, device)
         vs = scores(y_val, vp.argmax(1))
@@ -142,7 +150,7 @@ def main():
 
     metrics = {
         "model": a.model, "run": name, "best_epoch": best_epoch, "epochs": a.epochs,
-        "balance": a.balance, "lr": a.lr, "max_len": a.max_len, "seed": a.seed,
+        "balance": a.balance, "lr": a.lr, "batch_size": a.batch_size * a.grad_accum, "fp16": use_amp, "max_len": a.max_len, "seed": a.seed,
         "val_macro_f1": best_f1, "val_macro_f1_calibrated": round(val_cal_f1, 4),
         "dev": scores(y_dev, dev_raw), "dev_calibrated": scores(y_dev, dev_cal),
         "class_scales": {c: round(float(s), 2) for c, s in zip(classes, scales)},

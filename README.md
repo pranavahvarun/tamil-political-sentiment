@@ -28,9 +28,10 @@ raw post ──► cleaning ──► tokenizer ──► transformer encoder �
 ```
 
 - **Cleaning** (`src/preprocess.py`): removes URLs, @mentions and emoji, keeps hashtag words, keeps Tamil (U+0B80–U+0BFF) and Latin text, and normalises whitespace.
-- **Class imbalance**: random oversampling of minority classes, applied to the **training split only**. Class-weighted loss is available as an alternative with `--balance weights`.
+- **Class imbalance**: either class-weighted loss (`--balance weights`) or random oversampling of minority classes (`--balance oversample`), applied to the **training split only**.
 - **Loss**: cross-entropy with label smoothing (0.05).
-- **Training**: AdamW, linear warm-up and decay, gradient clipping at 1.0, max 160 tokens.
+- **Training**: AdamW, linear warm-up and decay, gradient clipping at 1.0, mixed precision (fp16) and gradient accumulation for the large model.
+- **Model selection**: the best model is chosen by its **dev** score, never by test.
 - **Threshold calibration** (`src/modeling.py`): coordinate-ascent search for one probability multiplier per class to maximise macro F1. This helps the classes that overlap.
 
 ### Evaluation protocol (leak-free)

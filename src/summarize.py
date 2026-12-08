@@ -11,20 +11,20 @@ def main(results_dir="results", readme="README.md"):
     if not runs:
         print("no metrics.json found"); return
     best = lambda r: max(r["dev"]["macro_f1"], r["dev_calibrated"]["macro_f1"])
-    runs.sort(key=best, reverse=True)
+    runs.sort(key=best, reverse=True)  # ranked by DEV score; test is only reported
     lines = [
         "Scores on the official **dev** and **test** sets. Neither is used for training, epoch selection or threshold tuning "
         "(those use a 10% validation split of PS_train). Test uses the calibration choice made on dev.",
         "",
-        "| Model | Test Macro F1 | Test Accuracy | Dev Macro F1 | Dev Macro F1 (calibrated) | Dev Accuracy | Best epoch |",
-        "|---|---|---|---|---|---|---|",
+        "| Run | Model | Imbalance | Test Macro F1 | Test Accuracy | Dev Macro F1 | Dev Macro F1 (calibrated) | Dev Accuracy | Best epoch |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in runs:
         d, c = r["dev"], r["dev_calibrated"]
         t = r.get("test")
         tf = f"**{t['macro_f1']:.4f}**" if t else "–"
         ta = f"{t['accuracy']:.4f}" if t else "–"
-        lines.append(f"| `{r['model']}` | {tf} | {ta} | {d['macro_f1']:.4f} | {c['macro_f1']:.4f} | "
+        lines.append(f"| {r['run']} | `{r['model']}` | {r['balance']} | {tf} | {ta} | {d['macro_f1']:.4f} | {c['macro_f1']:.4f} | "
                      f"{d['accuracy']:.4f} | {r['best_epoch']}/{r['epochs']} |")
     top = runs[0]["run"]
     lines += ["", "For reference, the best run on the official shared-task rank list scored test macro F1 0.3935."]
