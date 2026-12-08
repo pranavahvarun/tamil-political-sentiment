@@ -1,0 +1,39 @@
+{
+  "model": "bert-base-multilingual-cased",
+  "run": "mbert",
+  "best_epoch": 6,
+  "epochs": 6,
+  "balance": "oversample",
+  "lr": 2e-05,
+  "max_len": 160,
+  "seed": 42,
+  "val_macro_f1": 0.2879,
+  "val_macro_f1_calibrated": 0.3158,
+  "dev": {
+    "macro_f1": 0.2997,
+    "weighted_f1": 0.2909,
+    "accuracy": 0.2941
+  },
+  "dev_calibrated": {
+    "macro_f1": 0.31,
+    "weighted_f1": 0.2969,
+    "accuracy": 0.2904
+  },
+  "class_scales": {
+    "Negative": 0.8,
+    "Neutral": 2.25,
+    "None of the above": 0.5,
+    "Opinionated": 0.55,
+    "Positive": 1.25,
+    "Sarcastic": 1.0,
+    "Substantiated": 1.95
+  },
+  "train_minutes": 21.6,
+  "use_calibration": true,
+  "test": {
+    "macro_f1": 0.3088,
+    "weighted_f1": 0.2991,
+    "accuracy": 0.2923
+  },
+  "test_n": 544
+}

@@ -1,0 +1,13 @@
+                   precision    recall  f1-score   support
+
+         Negative     0.1569    0.1569    0.1569        51
+          Neutral     0.2105    0.2857    0.2424        84
+None of the above     0.8000    0.6000    0.6857        20
+      Opinionated     0.3631    0.3987    0.3801       153
+         Positive     0.2133    0.2319    0.2222        69
+        Sarcastic     0.5185    0.2435    0.3314       115
+    Substantiated     0.1343    0.1731    0.1513        52
+
+         accuracy                         0.2904       544
+        macro avg     0.3424    0.2985    0.3100       544
+     weighted avg     0.3283    0.2904    0.2969       544
