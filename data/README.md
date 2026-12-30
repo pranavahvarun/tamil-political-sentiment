@@ -1,6 +1,6 @@
 # Data
 
-The dataset belongs to the **Political Multiclass Sentiment Analysis of Tamil X (Twitter) Comments** shared task at DravidianLangTech@NAACL 2026 and is not redistributed here.
+The dataset belongs to the **Political Multiclass Sentiment Analysis of Tamil X (Twitter) Comments** shared task at DravidianLangTech@ACL 2026 and is not redistributed here.
 
 Get it from the competition page: https://www.codabench.org/competitions/11327/
 

@@ -10,7 +10,7 @@ Each post gets exactly one of seven labels:
 
 `Negative` · `Neutral` · `None of the above` · `Opinionated` · `Positive` · `Sarcastic` · `Substantiated`
 
-The data comes from the **Political Multiclass Sentiment Analysis of Tamil X Comments** shared task at [DravidianLangTech@NAACL 2026](https://www.codabench.org/competitions/11327/). It has 4,352 training posts, 544 dev posts and 544 test posts; the organisers released the test labels after the task closed. The task is hard for several reasons:
+The data comes from the **Political Multiclass Sentiment Analysis of Tamil X Comments** shared task at [DravidianLangTech@ACL 2026](https://www.codabench.org/competitions/11327/). It has 4,352 training posts, 544 dev posts and 544 test posts; the organisers released the test labels after the task closed. The task is hard for several reasons:
 - the classes are imbalanced
 - `Opinionated`, `Neutral` and `Positive` overlap in meaning
 - many posts are sarcastic
